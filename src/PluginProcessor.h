@@ -32,6 +32,8 @@ public:
     // UI actions (footswitches)
     void setEraseHeld (bool held) { eraseHeld.store (held); }
     void eraseAll() { engine.requestEraseAll(); }
+    void stopAll()  { engine.requestStop(); }   // fade the memory out, then wipe it
+    bool isStopping() const { return engine.viz.stopping.load(); }
 
     juce::AudioProcessorValueTreeState state;
     const VizState& viz() const { return engine.viz; }

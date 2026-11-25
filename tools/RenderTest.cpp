@@ -148,6 +148,31 @@ int main (int argc, char** argv)
         writeWav (outDir.getChildFile ("stress.wav"), out);
     }
 
+    // No bleed: after a preset change (or STOP) the old memory must fade out and stay gone
+    for (int mode = 0; mode < 2; ++mode)
+    {
+        proc.setCurrentProgram (0);   // First Light: 2-second orbits, so echoes are sounding at the switch
+        proc.prepareToPlay (sr, block);
+        AudioBuffer<float> buf (2, block);
+        MidiBuffer midi;
+        const int switchAt = (int) (sr * 4.0), len = (int) (sr * 8.0);
+        float before = 0.0f, after = 0.0f;
+        for (int pos = 0; pos < len; pos += block)
+        {
+            if (pos == switchAt) { if (mode == 0) proc.setCurrentProgram (7); else proc.stopAll(); }
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < block; ++i) buf.setSample (ch, i, pos < switchAt ? testSignal (pos + i, ch) : 0.0f);
+            proc.processBlock (buf, midi);
+            const float m = buf.getMagnitude (0, block);
+            if (pos >= switchAt - (int) sr && pos < switchAt) before = jmax (before, m);
+            if (pos >= switchAt + (int) (0.7 * sr)) after = jmax (after, m);
+        }
+        const bool ok = before > 0.01f && after < 1.0e-4f;
+        failures += ok ? 0 : 1;
+        std::printf ("%s: echoes before %.3f, after %.6f  %s\n", mode == 0 ? "Preset change (no bleed)" : "STOP button",
+                     before, after, ok ? "OK" : "CHECK");
+    }
+
     // UI snapshots with live memory in the display
     auto runFor = [&] (int program, double seconds)
     {

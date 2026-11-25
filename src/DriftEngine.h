@@ -30,6 +30,7 @@ struct VizState
     std::array<std::atomic<float>, 8> voidLevel {};
     std::array<std::atomic<float>, maxGrains> grainPos {}, grainPan {}, grainAmp {};
     std::atomic<float> transfer { 0.0f };
+    std::atomic<bool> stopping { false };
 };
 
 // ---------------------------------------------------------------------------
@@ -200,6 +201,7 @@ public:
     // Processes one block. in = dry input (after input gain), out = wet signal.
     void process (const float* inL, const float* inR, float* outL, float* outR, int n, const EngineParams&);
     void requestEraseAll() { eraseAllRequest.store (true); }
+    void requestStop()     { stopRequest.store (true); }   // fade the memory out, then wipe it
 
     VizState viz;
 
@@ -222,7 +224,8 @@ private:
     enum class Gap { none, fadingOut, fadingIn } gap = Gap::none;
     float gapGain = 1.0f;
     bool clearAtGap = false;
-    std::atomic<bool> eraseAllRequest { false };
+    std::atomic<bool> eraseAllRequest { false }, stopRequest { false };
+    float gapOutSeconds = 0.025f;
 
     EngineId oldEngine = orbit;
     float transferGain = 0.0f;

@@ -132,7 +132,7 @@ void EventHorizonProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer
             {
                 const float det = 0.5f * (std::abs (dryL) + std::abs (dryR)) + 0.5f * (std::abs (xl) + std::abs (xr));
                 compEnv += (det - compEnv) * (det > compEnv ? compAtt : compRel);
-                const float target = jlimit (0.3f, 1.0f + 12.0f * com, std::pow (0.2f / (compEnv + 1.0e-4f), 0.75f * com));
+                const float target = jlimit (0.3f, 1.0f + 6.0f * com, std::pow (0.2f / (compEnv + 1.0e-4f), 0.75f * com));
                 compGain += (target - compGain) * compSm;
                 xl = xl * compGain + noise.bipolar() * 2.0e-5f * compGain * com;   // and the noise floor rises with it
                 xr = xr * compGain + noise.bipolar() * 2.0e-5f * compGain * com;
@@ -176,6 +176,7 @@ void EventHorizonProcessor::setCurrentProgram (int index)
 {
     if (! isPositiveAndBelow (index, getNumPrograms())) return;
     currentProgram = index;
+    engine.requestStop();   // the old preset's memory fades out rather than bleeding into the new one
     applyFactoryPreset (state, index);
 }
 
@@ -198,6 +199,7 @@ void EventHorizonProcessor::setStateInformation (const void* data, int size)
         {
             auto s = ValueTree::fromXml (*xml);
             currentProgram = s.getProperty ("program", 0);
+            engine.requestStop();   // a host preset / project load starts from a clean memory too
             state.replaceState (s);
         }
 }

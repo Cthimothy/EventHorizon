@@ -25,7 +25,7 @@ const std::vector<Preset>& getFactoryPresets()
         { "Nebula",              { { ID::algorithm, 11 }, { ID::feedback, 0.90f }, { ID::blur, 0.50f }, { ID::drift, 0.60f },
                                    { ID::lpf, 1 } } },
         { "Dark Matter",         { { ID::algorithm, 2 },  { ID::feedback, 0.99f }, { ID::blur, 0.80f }, { ID::drift, 0.30f },
-                                   { ID::drive, 0.35f }, { ID::lpf, 3 }, { ID::supCom, 0.40f } } },
+                                   { ID::drive, 0.35f }, { ID::lpf, 3 }, { ID::supCom, 0.25f } } },
         { "Singularity Reverse", { { ID::algorithm, 4 },  { ID::feedback, 0.93f }, { ID::blur, 0.40f }, { ID::drift, 0.60f },
                                    { ID::reverse, 1 } } },
     };

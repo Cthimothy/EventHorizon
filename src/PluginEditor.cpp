@@ -442,8 +442,11 @@ HorizonPanel::HorizonPanel (EventHorizonProcessor& p) : proc (p), display (p)
     knob (ID::mix,      "MIX",      true,  "Balance between your sound and the memory.");
     knobs[ID::supCom]->slider.getProperties().set ("bipolar", true);
 
-    for (auto* pad : { &hpfPad, &lpfPad, &erasePad, &reversePad, &recordPad, &halfPad, &clearPad })
+    for (auto* pad : { &hpfPad, &lpfPad, &erasePad, &reversePad, &recordPad, &halfPad, &stopPad, &clearPad })
         addAndMakeVisible (pad);
+    stopPad.onClick = [this] { proc.stopAll(); };
+    stopPad.setTooltip ("Fades the memory out over half a second, then wipes it, so the next sound starts clean. "
+                        "Changing preset does this automatically.");
 
     hpfPad.onClick    = [this] { cycleParam (ID::hpf, 4); };
     lpfPad.onClick    = [this] { cycleParam (ID::lpf, 4); };
@@ -589,8 +592,8 @@ void HorizonPanel::resized()
     place (ID::supCom, 945, 180);  place (ID::output, 1085, 180);
     place (ID::feedback, 1015, 360); place (ID::mix, 1015, 540);
 
-    int x = 300;
-    for (auto* pad : { &hpfPad, &lpfPad, &erasePad, &reversePad, &recordPad, &halfPad })
+    int x = 240;
+    for (auto* pad : { &hpfPad, &lpfPad, &erasePad, &reversePad, &recordPad, &halfPad, &stopPad })
     {
         pad->setBounds (Rectangle<int> (104, 122).withCentre ({ x, 732 }));
         x += 120;
@@ -678,7 +681,8 @@ void HorizonPanel::refresh()
     hpfPad.state = choice (ID::hpf);    hpfPad.lit = hpfPad.state > 0;
     lpfPad.state = choice (ID::lpf);    lpfPad.lit = lpfPad.state > 0;
     recordPad.state = choice (ID::record); recordPad.lit = recordPad.state > 0;
-    for (auto* pad : { &hpfPad, &lpfPad, &recordPad, &erasePad }) pad->repaint();
+    stopPad.lit = proc.isStopping();
+    for (auto* pad : { &hpfPad, &lpfPad, &recordPad, &erasePad, &stopPad }) pad->repaint();
 
     if (proc.getCurrentProgram() != lastProgram)
     {

@@ -102,6 +102,7 @@ private:
             reversePad { "REVERSE", FootPad::Kind::toggle, EH::ice },
             recordPad { "RECORD", FootPad::Kind::record, EH::crimson },
             halfPad { "HALF", FootPad::Kind::toggle, EH::violet },
+            stopPad { "STOP", FootPad::Kind::momentary, juce::Colour (0xffeef1ff) },
             clearPad { "CLEAR ALL", FootPad::Kind::small, EH::ember };
     std::unique_ptr<APVTS::ButtonAttachment> reverseAtt, halfAtt;
 

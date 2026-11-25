@@ -642,19 +642,30 @@ void DriftEngine::process (const float* inL, const float* inR, float* outL, floa
     if (currentAlg < 0)
         applyAlgorithm (p.algorithm);
 
+    if (stopRequest.exchange (false))
+    {
+        // STOP: a half-second fade from wherever we are, then a clean, empty memory
+        clearAtGap = true;
+        gapOutSeconds = 0.5f;
+        gap = Gap::fadingOut;
+        viz.stopping.store (true);
+    }
     if (eraseAllRequest.exchange (false))
     {
         clearAtGap = true;
-        if (gap == Gap::none) gap = Gap::fadingOut;
+        if (gap == Gap::none) { gap = Gap::fadingOut; gapOutSeconds = 0.025f; }
     }
     if (p.algorithm != currentAlg && gap == Gap::none)
+    {
         gap = Gap::fadingOut;
+        gapOutSeconds = 0.025f;
+    }
 
     const float kSlow  = 1.0f - (float) std::exp (-1.0 / (0.03 * sr));
     const float kFast  = 1.0f - (float) std::exp (-1.0 / (0.008 * sr));
     const float supAtt = 1.0f - (float) std::exp (-1.0 / (0.003 * sr));
     const float supRel = 1.0f - (float) std::exp (-1.0 / (0.25 * sr));
-    const float gapOut = (float) (1.0 / (0.025 * sr));     // short fades mask the buffer splice...
+    const float gapOut = (float) (1.0 / (gapOutSeconds * sr));   // short fades mask the buffer splice...
     const float gapIn  = (float) (1.0 / (0.09 * sr));      // ...leaving a soft, tape-like gap
     const float transferStep = (float) (1.0 / (4.0 * sr));
 
@@ -689,8 +700,12 @@ void DriftEngine::process (const float* inL, const float* inR, float* outL, floa
             if (gapGain <= 0.0f)
             {
                 gapGain = 0.0f;
+                const bool cleared = clearAtGap;
                 if (clearAtGap) { clearAll(); clearAtGap = false; }
                 if (p.algorithm != currentAlg) applyAlgorithm (p.algorithm);
+                if (cleared) transferGain = 0.0f;   // nothing left to carry over
+                gapOutSeconds = 0.025f;
+                viz.stopping.store (false);
                 gap = Gap::fadingIn;
             }
         }
@@ -725,7 +740,7 @@ void DriftEngine::process (const float* inL, const float* inR, float* outL, floa
 
         float aL, aR;
         renderEngine (engineFor (currentAlg), gL, gR, c, aL, aR);
-        outL[s] = aL * gapGain + directL;
-        outR[s] = aR * gapGain + directR;
+        outL[s] = (aL + directL) * gapGain;
+        outR[s] = (aR + directR) * gapGain;
     }
 }
