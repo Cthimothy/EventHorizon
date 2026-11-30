@@ -1,5 +1,7 @@
 # EVENT HORIZON
 
+![Event Horizon screenshot](docs/screenshot.png)
+
 A drifting memory station for dark ambient: a long-memory delay / reverb / granular effect in which
 nothing ever loops the same way twice. VST3, CLAP and standalone, for Windows 11.
 
